@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna — 星幽の占い師</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Noto+Serif+JP:wght@200;300;400&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --obsidian:#02050f;--gold:#c8a84b;--gold2:#e9d17a;--gold3:#f5e8a3;
+  --silver:#d4cfc4;--emerald:#2d6a4f;--emerald2:#40916c;
+}
+html,body{width:100%;min-height:100%;background:var(--obsidian);overflow-x:hidden}
+#cosmos{position:fixed;inset:0;z-index:0}
+#aurora-layer{position:fixed;inset:0;z-index:1;pointer-events:none}
+.aurora{position:absolute;border-radius:50%;filter:blur(90px);mix-blend-mode:screen;opacity:0.16;animation:auroraFlow var(--dur) ease-in-out infinite alternate}
+@keyframes auroraFlow{0%{transform:translate(0,0) scale(1)}100%{transform:translate(var(--tx),var(--ty)) scale(var(--sc))}}
+.a1{width:700px;height:450px;background:radial-gradient(ellipse,#3d0d6e,transparent 70%);top:-150px;left:-180px;--dur:16s;--tx:80px;--ty:70px;--sc:1.3}
+.a2{width:550px;height:650px;background:radial-gradient(ellipse,#0d2060,transparent 70%);top:40%;right:-200px;--dur:20s;--tx:-70px;--ty:-80px;--sc:1.2}
+.a3{width:650px;height:400px;background:radial-gradient(ellipse,#1a0535,transparent 70%);bottom:-120px;left:25%;--dur:24s;--tx:-50px;--ty:-50px;--sc:0.9}
+#mist-layer{position:fixed;inset:0;z-index:2;pointer-events:none}
+.mist{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(200,168,75,0.04),transparent 70%);filter:blur(50px);animation:mistDrift var(--dur) ease-in-out infinite alternate}
+@keyframes mistDrift{0%{opacity:0.3;transform:translate(0,0)}100%{opacity:0.6;transform:translate(var(--dx),var(--dy))}}
+.page{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 120px}
+
+/* ── HEADER ── */
+header{text-align:center;padding:64px 20px 48px;animation:descend 2s cubic-bezier(0.16,1,0.3,1) both}
+@keyframes descend{from{opacity:0;transform:translateY(-50px) scale(0.95)}to{opacity:1;transform:none}}
+.sigil-wrap{position:relative;width:150px;height:150px;margin:0 auto 30px}
+.sigil-glow{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,75,0.18) 0%,rgba(100,50,200,0.1) 40%,transparent 70%);animation:sigilGlow 4s ease-in-out infinite}
+@keyframes sigilGlow{0%,100%{opacity:0.6;transform:scale(0.95)}50%{opacity:1;transform:scale(1.06)}}
+.s-outer{animation:rot 30s linear infinite;transform-origin:75px 75px}
+.s-mid{animation:rot 20s linear infinite reverse;transform-origin:75px 75px}
+.s-inner{animation:rot 12s linear infinite;transform-origin:75px 75px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.luna-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:900;letter-spacing:0.2em;background:linear-gradient(135deg,#8a6020,#c8a84b,#e9d17a,#f5e8a3,#e9d17a,#c8a84b,#8a6020);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 35px rgba(200,168,75,0.5));animation:titleShimmer 5s ease-in-out infinite alternate}
+@keyframes titleShimmer{from{filter:drop-shadow(0 0 20px rgba(200,168,75,0.35))}to{filter:drop-shadow(0 0 50px rgba(200,168,75,0.7))}}
+.luna-sub{font-family:'Noto Serif JP',serif;font-weight:200;font-size:0.78rem;letter-spacing:0.6em;color:rgba(200,168,75,0.38);margin-top:10px}
+.header-rune{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.4em;color:rgba(200,168,75,0.2);margin-top:18px;display:flex;align-items:center;justify-content:center;gap:14px}
+.header-rune::before,.header-rune::after{content:'';display:block;width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.22),transparent)}
+.sep{width:100%;max-width:720px;display:flex;align-items:center;gap:0;margin-bottom:48px;animation:fadeIn 2s ease 1.2s both}
+.sep-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.4),transparent)}
+.sep-center{padding:0 22px;font-family:'Cinzel',serif;font-size:0.66rem;letter-spacing:0.3em;color:rgba(200,168,75,0.42);white-space:nowrap}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── PRICING CARDS ── */
+.pricing-row{
+  width:100%;max-width:720px;
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-bottom:36px;
+  animation:cardRise 1.4s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+}
+@keyframes cardRise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.plan-card{
+  border-radius:2px;padding:28px 24px;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:all 0.35s;
+}
+.plan-card.free{
+  background:linear-gradient(160deg,rgba(22,8,38,0.7),rgba(8,15,34,0.85));
+  border:1px solid rgba(200,168,75,0.2);
+}
+.plan-card.premium{
+  background:linear-gradient(160deg,rgba(30,16,8,0.75),rgba(12,8,20,0.88));
+  border:1px solid rgba(200,168,75,0.45);
+  box-shadow:0 0 40px rgba(200,168,75,0.08),inset 0 1px 0 rgba(200,168,75,0.15);
+}
+.plan-card.premium::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.plan-badge{
+  font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.35em;text-transform:uppercase;
+  padding:4px 12px;border-radius:0;display:inline-block;margin-bottom:14px;
+}
+.free .plan-badge{color:rgba(200,168,75,0.5);border:1px solid rgba(200,168,75,0.2)}
+.premium .plan-badge{color:var(--obsidian);background:var(--gold);font-weight:700}
+.plan-name{font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold2);margin-bottom:8px;letter-spacing:0.08em}
+.plan-price{font-family:'Cinzel',serif;font-size:1.6rem;font-weight:700;color:var(--gold3);margin-bottom:4px}
+.plan-price span{font-size:0.8rem;color:rgba(200,168,75,0.5);font-weight:400}
+.plan-desc{font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.76rem;color:rgba(200,168,75,0.45);line-height:1.8;margin-bottom:16px}
+.plan-features{list-style:none;margin-bottom:20px}
+.plan-features li{font-family:'Noto Serif JP',serif;font-size:0.78rem;color:rgba(210,205,192,0.7);padding:4px 0;display:flex;align-items:center;gap:8px}
+.plan-features li::before{content:'✦';font-size:0.55rem;color:rgba(200,168,75,0.5);flex-shrink:0}
+.plan-select-btn{
+  width:100%;padding:13px;border-radius:1px;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;cursor:pointer;transition:all 0.3s;text-transform:uppercase;
+}
+.free .plan-select-btn{background:transparent;border:1px solid rgba(200,168,75,0.3);color:rgba(200,168,75,0.6)}
+.free .plan-select-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(200,168,75,0.05)}
+.premium .plan-select-btn{background:linear-gradient(135deg,#7a4a00,var(--gold),#7a4a00);background-size:200%;border:none;color:var(--obsidian);font-weight:700}
+.premium .plan-select-btn:hover{background-position:100%;box-shadow:0 0 24px rgba(200,168,75,0.4)}
+.plan-card.selected{transform:translateY(-3px)}
+.plan-card.free.selected{border-color:rgba(200,168,75,0.5);box-shadow:0 8px 30px rgba(200,168,75,0.1)}
+.most-popular{
+  position:absolute;top:14px;right:14px;
+  font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:0.2em;
+  color:var(--obsidian);background:var(--gold2);padding:3px 8px;text-transform:uppercase;
+}
+
+/* ── GLASS FORM ── */
+.glass{
+  width:100%;max-width:720px;
+  background:linear-gradient(165deg,rgba(22,8,38,0.78),rgba(8,15,34,0.88),rgba(4,8,20,0.92));
+  border:1px solid rgba(200,168,75,0.16);border-radius:2px;
+  padding:50px 46px;backdrop-filter:blur(28px);position:relative;overflow:hidden;
+  animation:cardRise 1.6s cubic-bezier(0.16,1,0.3,1) 0.5s both;
+  box-shadow:0 40px 100px rgba(0,0,0,0.8),inset 0 1px 0 rgba(200,168,75,0.1);
+}
+.glass::before,.glass::after,.glass .cr2,.glass .cr3{position:absolute;width:30px;height:30px;border-color:rgba(200,168,75,0.28);border-style:solid}
+.glass::before{content:'';top:16px;left:16px;border-width:1px 0 0 1px}
+.glass::after{content:'';bottom:16px;right:16px;border-width:0 1px 1px 0}
+.glass .cr2{top:16px;right:16px;border-width:1px 1px 0 0}
+.glass .cr3{bottom:16px;left:16px;border-width:0 0 1px 1px}
+.shimmer{position:absolute;inset:0;background:linear-gradient(108deg,transparent 42%,rgba(200,168,75,0.03) 50%,transparent 58%);animation:sweep 9s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.flabel{font-family:'Cinzel',serif;font-size:0.67rem;letter-spacing:0.38em;color:rgba(200,168,75,0.52);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.flabel::before{content:'✦';font-size:0.5rem;color:rgba(200,168,75,0.32)}
+.fgroup{margin-bottom:28px}
+input[type=text],input[type=date],input[type=email],textarea{
+  width:100%;background:rgba(2,4,12,0.6);border:0;border-bottom:1px solid rgba(200,168,75,0.18);
+  padding:13px 4px;color:var(--silver);font-family:'Noto Serif JP',serif;font-size:0.93rem;font-weight:300;
+  outline:none;transition:border-color 0.4s,box-shadow 0.4s;caret-color:var(--gold);
+}
+input::placeholder,textarea::placeholder{color:rgba(200,168,75,0.17);font-style:italic}
+input:focus,textarea:focus{border-bottom-color:var(--gold);box-shadow:0 1px 0 rgba(200,168,75,0.55)}
+input[type=date]{color-scheme:dark}
+textarea{resize:none;min-height:78px;line-height:1.9}
+
+/* ── THEME GRID ── */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tbtn{background:rgba(2,4,12,0.55);border:1px solid rgba(200,168,75,0.1);border-radius:1px;padding:14px 8px;color:rgba(200,168,75,0.36);font-family:'Noto Serif JP',serif;font-size:0.77rem;cursor:pointer;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;overflow:hidden}
+.tbtn .ti{font-size:1.4rem;transition:transform 0.3s}
+.tbtn:hover{border-color:rgba(200,168,75,0.35);color:rgba(200,168,75,0.75);background:rgba(200,168,75,0.04)}
+.tbtn:hover .ti{transform:scale(1.18)}
+.tbtn.active{border-color:rgba(200,168,75,0.52);color:var(--gold2);background:linear-gradient(135deg,rgba(200,168,75,0.09),rgba(100,40,180,0.06))}
+.tbtn.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* ── PLAN INDICATOR ── */
+.plan-indicator{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;margin-bottom:28px;
+  border-radius:2px;border:1px solid;
+  font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.82rem;
+  transition:all 0.4s;
+}
+.plan-indicator.free{border-color:rgba(200,168,75,0.2);color:rgba(200,168,75,0.55);background:rgba(200,168,75,0.03)}
+.plan-indicator.premium{border-color:rgba(200,168,75,0.45);color:var(--gold2);background:rgba(200,168,75,0.06)}
+.plan-indicator-icon{font-size:1.3rem}
+.plan-indicator-text{flex:1}
+.plan-indicator-badge{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;padding:3px 10px;border-radius:0}
+.plan-indicator.free .plan-indicator-badge{color:rgba(200,168,75,0.5);border:1px solid rgba(200,168,75,0.2)}
+.plan-indicator.premium .plan-indicator-badge{background:var(--gold);color:var(--obsidian);font-weight:700}
+.change-plan-link{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:rgba(200,168,75,0.4);text-decoration:none;text-transform:uppercase;cursor:pointer;border-bottom:1px solid rgba(200,168,75,0.2);transition:color 0.3s}
+.change-plan-link:hover{color:var(--gold)}
+
+/* ── INVOKE BUTTON ── */
+.invoke{width:100%;margin-top:16px;padding:22px;background:transparent;border:1px solid rgba(200,168,75,0.42);border-radius:1px;color:var(--gold2);font-family:'Cinzel Decorative',serif;font-size:0.95rem;letter-spacing:0.15em;cursor:pointer;position:relative;overflow:hidden;transition:all 0.4s}
+.invoke::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(200,168,75,0.1),transparent);transform:translateX(-100%);transition:transform 0.6s}
+.invoke:hover{border-color:var(--gold);color:var(--gold3);box-shadow:0 0 40px rgba(200,168,75,0.14),inset 0 0 40px rgba(200,168,75,0.04)}
+.invoke:hover::before{transform:translateX(100%)}
+.invoke:disabled{opacity:0.35;cursor:not-allowed}
+.invoke-sub{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.45em;color:rgba(200,168,75,0.32);display:block;margin-top:5px}
+.invoke.premium-mode{border-color:var(--gold);background:linear-gradient(135deg,rgba(200,168,75,0.08),rgba(100,50,0,0.15))}
+.invoke.premium-mode .invoke-sub{color:rgba(200,168,75,0.5)}
+
+/* ── STRIPE NOTICE ── */
+.stripe-notice{
+  margin-top:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.18em;
+  color:rgba(200,168,75,0.28);
+}
+.stripe-notice svg{width:40px;opacity:0.35}
+.stripe-notice a{color:rgba(200,168,75,0.4);text-decoration:none}
+
+/* ── LOADING ── */
+#loading{display:none;width:100%;max-width:720px;min-height:420px;flex-direction:column;align-items:center;justify-content:center}
+.orb-wrap{position:relative;width:160px;height:160px;margin-bottom:40px}
+.orb{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,0.5) 0%,transparent 18%),radial-gradient(circle at 62% 60%,rgba(160,90,255,0.45) 0%,transparent 38%),radial-gradient(circle at 50% 50%,rgba(85,35,170,0.95) 0%,rgba(20,10,60,0.96) 55%,rgba(5,8,22,1) 100%);border:1px solid rgba(200,168,75,0.22);box-shadow:0 0 70px rgba(130,65,250,0.45),0 0 140px rgba(130,65,250,0.2),inset 0 0 70px rgba(90,25,210,0.45);animation:orbP 3.5s ease-in-out infinite;position:relative}
+.orb::before{content:'';position:absolute;top:14%;left:18%;width:26%;height:14%;border-radius:50%;background:rgba(255,255,255,0.32);transform:rotate(-30deg);filter:blur(3px)}
+@keyframes orbP{0%,100%{box-shadow:0 0 70px rgba(130,65,250,0.45),0 0 140px rgba(130,65,250,0.2),inset 0 0 70px rgba(90,25,210,0.45)}33%{box-shadow:0 0 90px rgba(200,168,75,0.55),0 0 180px rgba(200,168,75,0.22),inset 0 0 90px rgba(160,90,255,0.55)}66%{box-shadow:0 0 80px rgba(90,160,255,0.4),0 0 150px rgba(90,160,255,0.15),inset 0 0 80px rgba(50,110,230,0.5)}}
+.ring1{position:absolute;inset:-20px;border-radius:50%;border:1px solid rgba(200,168,75,0.2);animation:ringR 4s linear infinite}
+.ring2{position:absolute;inset:-38px;border-radius:50%;border:1px dashed rgba(200,168,75,0.1);animation:ringR 8s linear infinite reverse}
+@keyframes ringR{to{transform:rotate(360deg)}}
+.ring1::before,.ring1::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(200,168,75,0.7);top:50%;transform:translateY(-50%)}
+.ring1::before{left:-3px}.ring1::after{right:-3px}
+.load-title{font-family:'Cinzel',serif;font-size:0.76rem;letter-spacing:0.42em;color:rgba(200,168,75,0.52);margin-bottom:12px;text-align:center}
+.load-phrase{font-family:'Noto Serif JP',serif;font-weight:200;font-size:0.88rem;color:rgba(200,168,75,0.32);text-align:center;min-height:1.6em;transition:opacity 0.3s}
+.dots{display:flex;gap:9px;justify-content:center;margin-top:18px}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(200,168,75,0.45);animation:dotA 1.4s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:0.2s}.dot:nth-child(3){animation-delay:0.4s}
+@keyframes dotA{0%,100%{opacity:0.2;transform:scale(0.7)}50%{opacity:1;transform:scale(1.3)}}
+
+/* ── RESULT ── */
+#result{display:none;width:100%;max-width:720px;animation:fadeIn 1s ease both}
+.cards-stage{display:flex;gap:18px;justify-content:center;margin-bottom:44px;flex-wrap:wrap}
+.tcard{width:115px;background:linear-gradient(165deg,rgba(30,10,62,0.97),rgba(8,14,32,0.99));border:1px solid rgba(200,168,75,0.28);border-radius:2px;padding:18px 12px 15px;text-align:center;position:relative;overflow:hidden;animation:cardFlip 0.9s cubic-bezier(0.34,1.56,0.64,1) both;box-shadow:0 12px 50px rgba(0,0,0,0.6)}
+.tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,168,75,0.07) 0%,transparent 50%,rgba(100,40,180,0.05) 100%);pointer-events:none}
+.tcard::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.45),transparent)}
+.tcard:nth-child(1){animation-delay:0.1s}.tcard:nth-child(2){animation-delay:0.35s}.tcard:nth-child(3){animation-delay:0.6s}
+@keyframes cardFlip{from{opacity:0;transform:perspective(600px) rotateY(-90deg) scale(0.8)}to{opacity:1;transform:perspective(600px) rotateY(0) scale(1)}}
+.cpos{font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:0.35em;color:rgba(200,168,75,0.3);text-transform:uppercase;margin-bottom:12px;display:block}
+.cemoji{font-size:2.2rem;display:block;margin-bottom:10px;filter:drop-shadow(0 0 10px rgba(200,168,75,0.35))}
+.cname{font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.74rem;color:rgba(200,168,75,0.82);line-height:1.5}
+.crev{font-family:'Cinzel',serif;font-size:0.48rem;letter-spacing:0.2em;color:rgba(196,122,90,0.65);display:block;margin-top:6px}
+.meta-band{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;justify-content:center}
+.mpill{padding:5px 16px;border:1px solid rgba(200,168,75,0.16);font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.22em;color:rgba(200,168,75,0.48);background:rgba(200,168,75,0.03);text-transform:uppercase}
+
+/* ── READING PANE ── */
+.rpane{background:linear-gradient(162deg,rgba(15,5,28,0.82),rgba(5,9,22,0.92));border:1px solid rgba(200,168,75,0.12);border-radius:2px;padding:50px 46px;position:relative;overflow:hidden;box-shadow:0 0 100px rgba(0,0,0,0.55)}
+.rpane::before,.rpane::after,.rpane .rc2,.rpane .rc3{position:absolute;width:38px;height:38px;border-color:rgba(200,168,75,0.2);border-style:solid}
+.rpane::before{content:'';top:20px;left:20px;border-width:1px 0 0 1px}
+.rpane::after{content:'';bottom:20px;right:20px;border-width:0 1px 1px 0}
+.rpane .rc2{top:20px;right:20px;border-width:1px 1px 0 0}
+.rpane .rc3{bottom:20px;left:20px;border-width:0 0 1px 1px}
+.r-eyebrow{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.48em;color:rgba(200,168,75,0.28);text-align:center;margin-bottom:22px;text-transform:uppercase}
+.r-title{font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold2);text-align:center;margin-bottom:36px;letter-spacing:0.1em;text-shadow:0 0 25px rgba(200,168,75,0.3)}
+.r-divider{display:flex;align-items:center;gap:16px;margin:36px 0}
+.r-divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.2),transparent)}
+.r-divider-sym{color:rgba(200,168,75,0.35);font-size:0.82rem}
+#reading-text{font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.95rem;line-height:2.15;color:rgba(210,205,192,0.9);white-space:pre-wrap}
+.cursor{display:inline-block;color:var(--gold);animation:cursorB 0.9s ease-in-out infinite}
+@keyframes cursorB{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── RECEIPT NOTICE ── */
+.receipt-notice{
+  margin-top:24px;padding:18px 22px;
+  background:rgba(45,106,79,0.1);border:1px solid rgba(64,145,108,0.3);border-radius:2px;
+  display:flex;align-items:flex-start;gap:14px;
+}
+.receipt-notice .ri{font-size:1.4rem;flex-shrink:0}
+.receipt-notice-text{font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.8rem;color:rgba(180,220,200,0.75);line-height:1.8}
+.receipt-notice-text strong{color:rgba(100,200,150,0.9);font-weight:400}
+
+.reset-btn{display:block;margin:44px auto 0;padding:13px 42px;background:transparent;border:1px solid rgba(200,168,75,0.2);border-radius:0;color:rgba(200,168,75,0.4);font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.38em;text-transform:uppercase;cursor:pointer;transition:all 0.4s}
+.reset-btn:hover{border-color:rgba(200,168,75,0.48);color:var(--gold);background:rgba(200,168,75,0.04);box-shadow:0 0 24px rgba(200,168,75,0.08)}
+
+/* ── FREE RESULT note ── */
+.free-upgrade-banner{
+  margin-top:28px;padding:20px 24px;
+  background:linear-gradient(135deg,rgba(200,168,75,0.06),rgba(100,40,180,0.06));
+  border:1px solid rgba(200,168,75,0.28);border-radius:2px;text-align:center;
+}
+.free-upgrade-banner p{font-family:'Noto Serif JP',serif;font-weight:300;font-size:0.83rem;color:rgba(200,168,75,0.6);margin-bottom:14px;line-height:1.8}
+.upgrade-btn{padding:12px 32px;background:linear-gradient(135deg,#7a4a00,var(--gold));border:none;border-radius:1px;color:var(--obsidian);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;cursor:pointer;font-weight:700;transition:all 0.3s}
+.upgrade-btn:hover{box-shadow:0 0 24px rgba(200,168,75,0.4);transform:translateY(-1px)}
+
+/* ── PARTICLES / TRAIL ── */
+.particle{position:fixed;pointer-events:none;z-index:999;border-radius:50%;animation:pFloat var(--dur) ease-out forwards}
+@keyframes pFloat{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+.trail{position:fixed;pointer-events:none;z-index:998;width:3px;height:3px;border-radius:50%;background:var(--gold);animation:trailF 1s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes trailF{to{opacity:0;transform:translate(-50%,-50%) scale(0)}}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--obsidian)}
+::-webkit-scrollbar-thumb{background:rgba(200,168,75,0.18);border-radius:2px}
+
+@media(max-width:600px){
+  .pricing-row{grid-template-columns:1fr}
+  .glass,.rpane{padding:34px 20px}
+  .tgrid{grid-template-columns:repeat(2,1fr)}
+  .luna-title{font-size:2rem}
+  .tcard{width:95px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+<div id="aurora-layer">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+</div>
+<div id="mist-layer"></div>
+
+<div class="page">
+
+<!-- HEADER -->
+<header>
+  <div class="sigil-wrap">
+    <div class="sigil-glow"></div>
+    <svg width="150" height="150" viewBox="0 0 150 150" fill="none">
+      <g class="s-outer">
+        <circle cx="75" cy="75" r="68" stroke="rgba(200,168,75,0.18)" stroke-width="1" stroke-dasharray="3 9"/>
+        <circle cx="75" cy="7" r="4" fill="rgba(200,168,75,0.65)"/>
+        <circle cx="143" cy="75" r="2.5" fill="rgba(200,168,75,0.4)"/>
+        <circle cx="75" cy="143" r="4" fill="rgba(200,168,75,0.65)"/>
+        <circle cx="7" cy="75" r="2.5" fill="rgba(200,168,75,0.4)"/>
+      </g>
+      <g class="s-mid">
+        <polygon points="75,22 132,110 18,110" stroke="rgba(200,168,75,0.22)" stroke-width="1" fill="none"/>
+        <polygon points="75,128 18,40 132,40" stroke="rgba(110,60,210,0.18)" stroke-width="1" fill="none"/>
+      </g>
+      <g class="s-inner">
+        <circle cx="75" cy="75" r="33" stroke="rgba(200,168,75,0.28)" stroke-width="1"/>
+        <line x1="75" y1="42" x2="75" y2="108" stroke="rgba(200,168,75,0.16)" stroke-width="1"/>
+        <line x1="42" y1="75" x2="108" y2="75" stroke="rgba(200,168,75,0.16)" stroke-width="1"/>
+      </g>
+      <path d="M75 55 C63 55 55 64 55 74 C55 84 63 93 75 93 C69 93 63 84 63 74 C63 64 69 55 75 55Z" fill="rgba(200,168,75,0.78)"/>
+      <circle cx="83" cy="62" r="4" fill="rgba(232,209,122,0.35)"/>
+    </svg>
+  </div>
+  <div class="luna-title">Luna</div>
+  <div class="luna-sub">星幽の占い師 &nbsp;✦&nbsp; Oracle of the Astral Veil</div>
+  <div class="header-rune">ᚦᚢᚾᚨᛉ · TAROT · ASTRUM · NUMERUS · ᛚᚢᚾᚨ</div>
+</header>
+
+<div class="sep">
+  <div class="sep-line"></div>
+  <div class="sep-center">✦ あなたの魂の声に、星は応える ✦</div>
+  <div class="sep-line"></div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing-row" id="pricing-row">
+  <div class="plan-card free" id="plan-free" onclick="selectPlan('free')">
+    <span class="plan-badge">無料</span>
+    <div class="plan-name">ひとひら占い</div>
+    <div class="plan-price">¥0 <span>/ 無制限</span></div>
+    <div class="plan-desc">星の欠片を一枚だけ受け取る、手軽な鑑定</div>
+    <ul class="plan-features">
+      <li>タロット1枚引き</li>
+      <li>短文メッセージ（200字）</li>
+      <li>星座・テーマ対応</li>
+      <li>何度でも無料</li>
+    </ul>
+    <button class="plan-select-btn" onclick="selectPlan('free');event.stopPropagation()">✦ 無料で始める</button>
+  </div>
+
+  <div class="plan-card premium" id="plan-premium" onclick="selectPlan('premium')">
+    <div class="most-popular">おすすめ</div>
+    <span class="plan-badge">本格鑑定</span>
+    <div class="plan-name">星幽の神託</div>
+    <div class="plan-price">¥1,500 <span>/ 回</span></div>
+    <div class="plan-desc">タロット・星座・数秘術を総合した深い鑑定</div>
+    <ul class="plan-features">
+      <li>大アルカナ3枚展開</li>
+      <li>1000字超の本格鑑定文</li>
+      <li>数秘術＋月相分析</li>
+      <li>領収書・メール自動発行</li>
+    </ul>
+    <button class="plan-select-btn" onclick="selectPlan('premium');event.stopPropagation()">✦ Stripeで決済する</button>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="glass" id="form-section">
+  <div class="shimmer"></div>
+  <div class="cr2"></div><div class="cr3"></div>
+
+  <!-- Plan indicator -->
+  <div class="plan-indicator free" id="plan-indicator">
+    <span class="plan-indicator-icon">🃏</span>
+    <div class="plan-indicator-text">
+      <strong id="plan-indicator-name">ひとひら占い（無料）</strong><br>
+      <small id="plan-indicator-desc" style="font-size:0.73rem;color:rgba(200,168,75,0.4)">タロット1枚・短文鑑定</small>
+    </div>
+    <span class="plan-indicator-badge" id="plan-indicator-badge">FREE</span>
+    <span class="change-plan-link" onclick="scrollToPricing()">プランを変更</span>
+  </div>
+
+  <div class="fgroup">
+    <div class="flabel">御名前</div>
+    <input type="text" id="name" placeholder="あなたのお名前（ニックネーム可）"/>
+  </div>
+  <div class="fgroup">
+    <div class="flabel">生年月日</div>
+    <input type="date" id="birthday"/>
+  </div>
+  <div class="fgroup">
+    <div class="flabel">鑑定のテーマ</div>
+    <div class="tgrid">
+      <button class="tbtn active" data-cat="恋愛・縁"><span class="ti">🌹</span>恋愛・縁</button>
+      <button class="tbtn" data-cat="仕事・使命"><span class="ti">🌙</span>仕事・使命</button>
+      <button class="tbtn" data-cat="金運・豊穣"><span class="ti">✨</span>金運・豊穣</button>
+      <button class="tbtn" data-cat="人間関係"><span class="ti">🕊️</span>人間関係</button>
+      <button class="tbtn" data-cat="総合・運命"><span class="ti">🌌</span>総合・運命</button>
+      <button class="tbtn" data-cat="魂の目的"><span class="ti">🔮</span>魂の目的</button>
+    </div>
+  </div>
+  <div class="fgroup">
+    <div class="flabel">ルナへの問い（任意）</div>
+    <textarea id="question" placeholder="星の海に浮かぶ疑問を、そっと打ち明けてください…"></textarea>
+  </div>
+
+  <button class="invoke" id="invoke-btn" onclick="startFlow()">
+    ✦ 星幽の扉を開く ✦
+    <span class="invoke-sub" id="invoke-sub">1枚引き · 無料</span>
+  </button>
+
+  <!-- Stripe secure notice -->
+  <div class="stripe-notice" id="stripe-notice" style="display:none">
+    <svg viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="20" font-size="22" fill="rgba(200,168,75,0.5)" font-family="Arial" font-weight="bold">stripe</text>
+    </svg>
+    Stripe による安全な決済 &nbsp;·&nbsp; SSL暗号化
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" style="display:none;width:100%;max-width:720px;min-height:420px;flex-direction:column;align-items:center;justify-content:center">
+  <div class="orb-wrap">
+    <div class="ring2"></div><div class="ring1"></div>
+    <div class="orb"></div>
+  </div>
+  <div class="load-title">✦ READING THE STARS ✦</div>
+  <div class="load-phrase" id="load-phrase">星の文字を解読しています…</div>
+  <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+</div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="meta-band" id="meta-band"></div>
+  <div class="cards-stage" id="cards-stage"></div>
+  <div class="rpane">
+    <div class="rc2"></div><div class="rc3"></div>
+    <div class="r-eyebrow">✦ Astral Reading ✦</div>
+    <div class="r-title" id="r-title">🌙 ルナからの神託 🌙</div>
+    <div class="r-divider"><div class="r-divider-line"></div><div class="r-divider-sym">◈</div><div class="r-divider-line"></div></div>
+    <div id="reading-text"></div>
+  </div>
+
+  <!-- Receipt notice (premium only) -->
+  <div class="receipt-notice" id="receipt-notice" style="display:none">
+    <span class="ri">📧</span>
+    <div class="receipt-notice-text">
+      <strong>領収書が自動発行されました。</strong><br>
+      ご登録のメールアドレスにStripeから領収書が送付されます。確認メールもあわせてご確認ください。
+    </div>
+  </div>
+
+  <!-- Upgrade banner (free only) -->
+  <div class="free-upgrade-banner" id="upgrade-banner" style="display:none">
+    <p>✦ より深い鑑定をご希望ですか？<br>本格3枚引きでは、過去・現在・未来を星と共に詳しく読み解きます。</p>
+    <button class="upgrade-btn" onclick="selectPlan('premium');scrollToPricing()">🔮 本格鑑定を受ける（¥1,500）</button>
+  </div>
+
+  <button class="reset-btn" onclick="resetForm()">✦ 再び星に問いかける ✦</button>
+</div>
+
+</div><!-- .page -->
+
+<script>
+/* ══ COSMOS CANVAS ══ */
+(()=>{
+  const cv=document.getElementById('cosmos'),ctx=cv.getContext('2d');
+  let W,H,stars=[],shooters=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  addEventListener('resize',resize);resize();
+  function mkStar(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+0.2,a:Math.random(),da:(Math.random()-0.5)*0.007+0.003,blue:Math.random()<0.12,gold:Math.random()<0.06}}
+  for(let i=0;i<280;i++)stars.push(mkStar());
+  function mkShooter(){const a=Math.PI/4+Math.random()*Math.PI/5;return{x:Math.random()*W*.65,y:Math.random()*H*.38,dx:Math.cos(a)*15,dy:Math.sin(a)*15,len:Math.random()*130+60,life:0,max:Math.random()*45+30,a:Math.random()*.7+.3}}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a+=s.da;if(s.a>1||s.a<0.04)s.da*=-1;
+      const c=s.gold?`rgba(245,220,120,${s.a})`:s.blue?`rgba(180,210,255,${s.a})`:`rgba(255,255,255,${s.a})`;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+      if(s.r>1.1){const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*6);g.addColorStop(0,`rgba(255,255,255,${s.a*0.25})`);g.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(s.x,s.y,s.r*6,0,Math.PI*2);ctx.fillStyle=g;ctx.fill()}
+    });
+    if(Math.random()<.005)shooters.push(mkShooter());
+    shooters=shooters.filter(s=>{
+      s.life++;const t=s.life/s.max,al=s.a*(1-t);
+      const tx=s.x+s.dx*s.life,ty=s.y+s.dy*s.life;
+      const g=ctx.createLinearGradient(tx-s.dx*s.len/15,ty-s.dy*s.len/15,tx,ty);
+      g.addColorStop(0,'transparent');g.addColorStop(.7,`rgba(220,200,140,${al*.35})`);g.addColorStop(1,`rgba(255,240,180,${al})`);
+      ctx.beginPath();ctx.moveTo(tx-s.dx*s.len/15,ty-s.dy*s.len/15);ctx.lineTo(tx,ty);
+      ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.stroke();
+      return s.life<s.max;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══ MIST ══ */
+(()=>{
+  const l=document.getElementById('mist-layer');
+  for(let i=0;i<6;i++){
+    const m=document.createElement('div');m.className='mist';
+    m.style.cssText=`width:${Math.random()*480+180}px;height:${Math.random()*240+90}px;left:${Math.random()*110-10}%;top:${Math.random()*110-10}%;--dur:${Math.random()*22+14}s;--dx:${(Math.random()-.5)*220}px;--dy:${(Math.random()-.5)*110}px;animation-delay:${Math.random()*-22}s`;
+    l.appendChild(m);
+  }
+})();
+
+/* ══ MOUSE TRAIL ══ */
+let lt=0;
+document.addEventListener('mousemove',e=>{
+  const now=Date.now();if(now-lt<90)return;lt=now;
+  const d=document.createElement('div');d.className='trail';
+  d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;opacity:${Math.random()*.45+.2}`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1000);
+});
+
+/* ══ CLICK BURST ══ */
+document.addEventListener('click',e=>{
+  for(let i=0;i<7;i++){
+    const p=document.createElement('div');p.className='particle';
+    const a=Math.random()*Math.PI*2,dist=Math.random()*75+25;
+    p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;width:${Math.random()*4+2}px;height:${Math.random()*4+2}px;background:hsl(${Math.random()*45+25},80%,65%);--dur:${Math.random()*.8+.4}s;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist}px`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1200);
+  }
+});
+
+/* ══ PLAN SELECTION ══ */
+let currentPlan='free';
+function selectPlan(plan){
+  currentPlan=plan;
+  document.getElementById('plan-free').classList.toggle('selected',plan==='free');
+  document.getElementById('plan-premium').classList.toggle('selected',plan==='premium');
+  const ind=document.getElementById('plan-indicator');
+  const btn=document.getElementById('invoke-btn');
+  const sub=document.getElementById('invoke-sub');
+  const stripeNote=document.getElementById('stripe-notice');
+  if(plan==='free'){
+    ind.className='plan-indicator free';
+    document.getElementById('plan-indicator-name').textContent='ひとひら占い（無料）';
+    document.getElementById('plan-indicator-desc').textContent='タロット1枚・短文鑑定';
+    document.getElementById('plan-indicator-badge').textContent='FREE';
+    btn.className='invoke';btn.innerHTML='✦ 星幽の扉を開く ✦<span class="invoke-sub">1枚引き · 無料</span>';
+    stripeNote.style.display='none';
+  }else{
+    ind.className='plan-indicator premium';
+    document.getElementById('plan-indicator-name').textContent='星幽の神託（¥1,500）';
+    document.getElementById('plan-indicator-desc').textContent='3枚展開・本格鑑定・領収書発行';
+    document.getElementById('plan-indicator-badge').textContent='PREMIUM';
+    btn.className='invoke premium-mode';btn.innerHTML='✦ Stripeで決済して占う ✦<span class="invoke-sub">¥1,500 · 3枚引き本格鑑定</span>';
+    stripeNote.style.display='flex';
+  }
+  document.getElementById('form-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function scrollToPricing(){document.getElementById('pricing-row').scrollIntoView({behavior:'smooth'})}
+
+/* ══ THEME BUTTONS ══ */
+let selectedCat='恋愛・縁';
+document.querySelectorAll('.tbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');selectedCat=b.dataset.cat;
+  });
+});
+
+/* ══ TAROT DATA ══ */
+const MAJOR=[
+  {n:'愚者',e:'🃏'},{n:'魔術師',e:'🪄'},{n:'女教皇',e:'📜'},{n:'女帝',e:'👑'},
+  {n:'皇帝',e:'⚔️'},{n:'法王',e:'🕊️'},{n:'恋人たち',e:'🌹'},{n:'戦車',e:'🏆'},
+  {n:'力',e:'🦁'},{n:'隠者',e:'🕯️'},{n:'運命の輪',e:'☯️'},{n:'正義',e:'⚖️'},
+  {n:'吊るされた男',e:'🙃'},{n:'死神',e:'💀'},{n:'節制',e:'🏺'},{n:'悪魔',e:'🔗'},
+  {n:'塔',e:'⚡'},{n:'星',e:'⭐'},{n:'月',e:'🌕'},{n:'太陽',e:'☀️'},
+  {n:'審判',e:'📯'},{n:'世界',e:'🌌'}
+];
+const POS=['過去','現在','未来'];
+const MOON=['🌑新月','🌒三日月','🌓上弦の月','🌔十三夜','🌕満月','🌖十六夜','🌗下弦の月','🌘晦日月'];
+
+function getZodiac(d){
+  const m=d.getMonth()+1,day=d.getDate();
+  const z=[[1,20,'山羊座','♑'],[2,19,'水瓶座','♒'],[3,21,'魚座','♓'],[4,20,'牡羊座','♈'],[5,21,'牡牛座','♉'],[6,22,'双子座','♊'],[7,23,'蟹座','♋'],[8,23,'獅子座','♌'],[9,23,'乙女座','♍'],[10,24,'天秤座','♎'],[11,23,'蠍座','♏'],[12,22,'射手座','♐'],[1,19,'山羊座','♑']];
+  for(let i=0;i<z.length-1;i++)if((m===z[i][0]&&day>=z[i][1])||(m===z[i+1][0]&&day<z[i+1][1]))return{name:z[i][2],sym:z[i][3]};
+  return{name:'山羊座',sym:'♑'};
+}
+function getLifePath(d){
+  let n=`${d.getFullYear()}${d.getMonth()+1}${d.getDate()}`.split('').reduce((a,c)=>a+parseInt(c),0);
+  while(n>9&&n!==11&&n!==22&&n!==33)n=String(n).split('').reduce((a,c)=>a+parseInt(c),0);
+  return n;
+}
+function drawCards(count){
+  const pool=[...MAJOR],drawn=[];
+  for(let i=0;i<count;i++){const idx=Math.floor(Math.random()*pool.length);drawn.push({...pool.splice(idx,1)[0],reversed:Math.random()<.25,position:POS[i]||''})}
+  return drawn;
+}
+
+/* ══ LOADING PHRASES ══ */
+const PHRASES=['星の文字を解読しています…','アカシックレコードの扉が開かれています…','タロットが語りかけています…','魂の共鳴を感じています…','月のヴェールを通して視ています…','あなたの運命の糸を辿っています…','星座が導きの光を送っています…'];
+let phraseTimer=null;
+function startPhrases(){
+  let i=0;const el=document.getElementById('load-phrase');
+  phraseTimer=setInterval(()=>{
+    el.style.opacity='0';
+    setTimeout(()=>{el.textContent=PHRASES[i++%PHRASES.length];el.style.opacity='1'},300);
+  },2600);
+}
+
+/* ══ PROMPTS ══ */
+function buildFreePrompt(name,bdayStr,cat,q,card,zodiac){
+  return `あなたは占い師「ルナ」です。以下の情報で短い鑑定文（180〜220字）を書いてください。
+
+名前：${name||'あなた'}　星座：${zodiac.sym}${zodiac.name}　テーマ：${cat}
+引いたカード：【${card.n}】（${card.reversed?'逆位置':'正位置'}）
+質問：${q||'なし'}
+
+神秘的・温かい口調。カード名を【】で囲む。絵文字1〜2個。${name||'あなた'}さんへのひとことメッセージとして。`;
+}
+function buildPremiumPrompt(name,bdayStr,cat,q,cards,zodiac,lp,moon){
+  const cd=cards.map(c=>`・${c.position}：【${c.n}】（${c.reversed?'逆位置':'正位置'}）`).join('\n');
+  return `あなたは幽玄の占い師「ルナ」です。神秘的・詩的・温かく950〜1200字の鑑定文を書いてください。
+
+名前：${name||'あなた'}　星座：${zodiac.sym}${zodiac.name}　ライフパス数：${lp}　月相：${moon}　テーマ：${cat}
+質問：${q||'なし'}
+タロット：
+${cd}
+
+構成: ①導入（星座・ライフパス数・月相で詩的に）②タロット3枚の読み解き（過去・現在・未来、カード名を【】で囲む）③${cat}の具体的アドバイス3〜4点④月と数秘のメッセージ⑤詩的な締め。
+口調:「〜ですわ」「〜でございます」。段落間は空行。絵文字を段落ごとに1〜2個。`;
+}
+
+/* ══ RENDER RESULT ══ */
+function renderResult(cards,zodiac,lp,name,moon,isPremium){
+  const mb=document.getElementById('meta-band');
+  mb.innerHTML='';
+  if(name)mb.innerHTML+=`<span class="mpill">✦ ${name} さん</span>`;
+  if(zodiac.name!=='不明')mb.innerHTML+=`<span class="mpill">${zodiac.sym} ${zodiac.name}</span>`;
+  if(isPremium&&lp!=='?')mb.innerHTML+=`<span class="mpill">ᚦ ライフパス ${lp}</span>`;
+  if(isPremium)mb.innerHTML+=`<span class="mpill">${moon}</span>`;
+  mb.innerHTML+=`<span class="mpill">◈ ${selectedCat}</span>`;
+  if(isPremium)mb.innerHTML+=`<span class="mpill" style="color:rgba(200,168,75,0.8);border-color:rgba(200,168,75,0.4)">✦ 本格鑑定</span>`;
+
+  document.getElementById('cards-stage').innerHTML=cards.map((c,i)=>`
+    <div class="tcard" style="animation-delay:${i*.25+.1}s">
+      <span class="cpos">${c.position||''}</span>
+      <span class="cemoji">${c.e}</span>
+      <div class="cname">${c.n}</div>
+      <span class="crev">${c.reversed?'↩ 逆位置':''}</span>
+    </div>`).join('');
+
+  document.getElementById('receipt-notice').style.display=isPremium?'flex':'none';
+  document.getElementById('upgrade-banner').style.display=isPremium?'none':'block';
+}
+
+function typeText(txt){
+  const el=document.getElementById('reading-text');
+  el.innerHTML='';
+  const cur=document.createElement('span');cur.className='cursor';cur.textContent='|';
+  let i=0;
+  function type(){
+    if(i<txt.length){
+      if(cur.parentNode)cur.remove();
+      el.textContent+=txt[i++];
+      el.appendChild(cur);
+      const ch=txt[i-1];
+      setTimeout(type,ch==='\n'?65:ch==='。'?55:ch==='、'?32:15);
+    }else setTimeout(()=>cur.remove(),2500);
+  }
+  type();
+}
+
+/* ══ MAIN FLOW ══ */
+async function startFlow(){
+  const name=document.getElementById('name').value.trim();
+  const bdayStr=document.getElementById('birthday').value;
+  const q=document.getElementById('question').value.trim();
+
+  if(currentPlan==='premium'){
+    // → Stripe決済フロー
+    await startStripeFlow(name,bdayStr,q);
+  }else{
+    // → 無料1枚フロー
+    await startFreeFlow(name,bdayStr,q);
+  }
+}
+
+async function startFreeFlow(name,bdayStr,q){
+  document.getElementById('invoke-btn').disabled=true;
+  document.getElementById('form-section').style.display='none';
+  showLoading();
+
+  const card=drawCards(1)[0];
+  let zodiac={name:'不明',sym:'⭐'},lp='?';
+  if(bdayStr){const d=new Date(bdayStr);zodiac=getZodiac(d);lp=getLifePath(d)}
+
+  renderResult([card],zodiac,lp,name,null,false);
+  document.getElementById('r-title').textContent=`🌙 ${name||'あなた'}さんへのひとこと 🌙`;
+
+  const prompt=buildFreePrompt(name,bdayStr,selectedCat,q,card,zodiac);
+  let txt='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await r.json();
+    txt=data.content?.map(b=>b.text||'').join('')||'星の声が届きませんでした。';
+  }catch(e){txt='星の扉が閉ざされているようです。'}
+
+  hideLoading();
+  document.getElementById('result').style.display='block';
+  typeText(txt);
+  document.getElementById('invoke-btn').disabled=false;
+}
+
+async function startStripeFlow(name,bdayStr,q){
+  document.getElementById('invoke-btn').disabled=true;
+  // → サーバーにCheckoutセッション作成をリクエスト
+  try{
+    const r=await fetch('/create-checkout-session',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,birthday:bdayStr,category:selectedCat,question:q})
+    });
+    const data=await r.json();
+    if(data.url){
+      // Stripe Checkoutページへリダイレクト
+      window.location.href=data.url;
+    }else{
+      alert('決済ページの作成に失敗しました。しばらくしてからお試しください。');
+      document.getElementById('invoke-btn').disabled=false;
+    }
+  }catch(e){
+    alert('ネットワークエラーが発生しました。');
+    document.getElementById('invoke-btn').disabled=false;
+  }
+}
+
+function showLoading(){
+  document.getElementById('loading').style.display='flex';
+  document.getElementById('result').style.display='none';
+  startPhrases();
+}
+function hideLoading(){
+  clearInterval(phraseTimer);
+  document.getElementById('loading').style.display='none';
+}
+
+/* ══ SUCCESS PAGE DETECTION ══ */
+async function checkSuccessPage(){
+  const params=new URLSearchParams(location.search);
+  const sessionId=params.get('session_id');
+  if(!sessionId)return;
+
+  // URLをクリーンに
+  history.replaceState(null,'',location.pathname);
+
+  document.getElementById('pricing-row').style.display='none';
+  document.getElementById('form-section').style.display='none';
+  showLoading();
+  document.getElementById('load-phrase').textContent='決済を確認しています…';
+
+  try{
+    // サーバーで決済を検証し、占い情報を取得
+    const r=await fetch(`/verify-session/${sessionId}`);
+    const data=await r.json();
+
+    if(!data.paid){
+      hideLoading();
+      alert('決済が確認できませんでした。');
+      location.href='/';return;
+    }
+
+    const{name,birthday:bdayStr,category,question:q}=data.metadata||{};
+    if(category)selectedCat=category;
+
+    const cards=drawCards(3);
+    let zodiac={name:'不明',sym:'⭐'},lp='?';
+    if(bdayStr){const d=new Date(bdayStr);zodiac=getZodiac(d);lp=getLifePath(d)}
+    const moon=MOON[Math.floor(Math.random()*MOON.length)];
+
+    renderResult(cards,zodiac,lp,name,moon,true);
+    document.getElementById('r-title').textContent=`🌙 ${name||'あなた'}さんへの神託 🌙`;
+
+    document.getElementById('load-phrase').textContent='星々があなたの運命を読み解いています…';
+    const prompt=buildPremiumPrompt(name,bdayStr,category,q,cards,zodiac,lp,moon);
+    let txt='';
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const aiData=await resp.json();
+    txt=aiData.content?.map(b=>b.text||'').join('')||'星の声が届きませんでした。';
+
+    hideLoading();
+    document.getElementById('result').style.display='block';
+    typeText(txt);
+
+  }catch(e){
+    hideLoading();
+    alert('エラーが発生しました。サポートにお問い合わせください。');
+  }
+}
+
+checkSuccessPage();
+
+function resetForm(){
+  document.getElementById('form-section').style.display='block';
+  document.getElementById('pricing-row').style.display='grid';
+  document.getElementById('result').style.display='none';
+  document.getElementById('loading').style.display='none';
+  document.getElementById('reading-text').innerHTML='';
+  document.getElementById('invoke-btn').disabled=false;
+  clearInterval(phraseTimer);
+  selectPlan('free');
+}
+</script>
+</body>
+</html>

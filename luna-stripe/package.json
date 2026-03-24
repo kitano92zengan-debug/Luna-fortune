@@ -1,0 +1,20 @@
+{
+  "name": "luna-fortune-stripe",
+  "version": "1.0.0",
+  "description": "Luna 星幽の占い師 — Stripe決済付きタロット鑑定アプリ",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/webhook"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "stripe": "^16.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
